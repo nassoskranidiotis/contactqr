@@ -1,5 +1,6 @@
 package com.contactqr
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ContentValues
 import android.content.Context
@@ -43,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -61,6 +63,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -94,6 +97,11 @@ class MainActivity : ComponentActivity() {
 
     /** Κάρτα που ήρθε από σύνδεσμο (π.χ. από μήνυμα) και περιμένει επιβεβαίωση. */
     private val incoming = mutableStateOf<ContactCard?>(null)
+
+    // Η γλώσσα που διάλεξε ο χρήστης ισχύει για όλη την Activity και για τα strings της.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -141,8 +149,19 @@ class MainActivity : ComponentActivity() {
 
 // ---------------------------------------------------------------- UI
 
-private val PHONE_TYPES = listOf("CELL" to "Κινητό", "WORK" to "Εργασία", "HOME" to "Σπίτι")
-private val EMAIL_TYPES = listOf("WORK" to "Εργασία", "HOME" to "Προσωπικό")
+// Ετικέτες τύπων (κλειδί → κείμενο στη γλώσσα της εφαρμογής).
+@Composable
+private fun phoneTypes() = listOf(
+    "CELL" to stringResource(R.string.type_mobile),
+    "WORK" to stringResource(R.string.type_work),
+    "HOME" to stringResource(R.string.type_home),
+)
+
+@Composable
+private fun emailTypes() = listOf(
+    "WORK" to stringResource(R.string.type_work),
+    "HOME" to stringResource(R.string.type_personal),
+)
 private const val MAX_ENTRIES = 3
 private const val URL_WARN_LENGTH = 1800
 
@@ -154,6 +173,14 @@ private const val TAB_HELP = 2
 @Composable
 fun ContactQrApp(incoming: MutableState<ContactCard?>) {
     val context = LocalContext.current
+    // Πρώτο άνοιγμα: ζητάμε τη γλώσσα μία φορά. Μετά ισχύει η επιλογή που έγινε.
+    var showLanguagePicker by rememberSaveable { mutableStateOf(!AppLanguage.isChosen(context)) }
+    if (showLanguagePicker) {
+        LanguageDialog(onPick = { language ->
+            showLanguagePicker = false
+            applyLanguage(context, language)
+        })
+    }
     val store = remember { CardStore(context) }
     // Πρώτη φορά (κενή κάρτα): ξεκινά από τη φόρμα. Αλλιώς από την «Κοινοποίηση».
     var tab by rememberSaveable { mutableIntStateOf(if (store.load().isEmpty) TAB_EDIT else TAB_SHARE) }
@@ -193,7 +220,7 @@ fun AppHeader() {
         Column {
             Text("Contact QR", style = MaterialTheme.typography.titleLarge)
             Text(
-                "Η επαφή σου με ένα σκανάρισμα",
+                stringResource(R.string.tagline),
                 style = MaterialTheme.typography.bodySmall,
                 color = Palette.Mute,
             )
@@ -205,9 +232,9 @@ fun AppHeader() {
 @Composable
 private fun BottomTabs(tab: Int, onSelect: (Int) -> Unit) {
     val items = listOf(
-        LineIcon.Qr to "Κοινοποίηση",
-        LineIcon.Card to "Κάρτα",
-        LineIcon.Help to "Οδηγίες",
+        LineIcon.Qr to stringResource(R.string.tab_share),
+        LineIcon.Card to stringResource(R.string.tab_card),
+        LineIcon.Help to stringResource(R.string.tab_help),
     )
     Column {
         HorizontalDivider(color = Palette.Line)
@@ -274,11 +301,11 @@ fun ShareScreen(store: CardStore, onEdit: () -> Unit) {
     val qr = remember(url) { if (card.isEmpty) null else qrImage(url, QR_PIXELS) }
 
     val status = when {
-        card.isEmpty -> SendStatus("Κενή κάρτα", "Συμπλήρωσε πρώτα τα στοιχεία που θέλεις να μεταφέρεις.", Palette.Amber)
-        qr == null -> SendStatus("Η κάρτα είναι πολύ μεγάλη", "Μείωσε τις σημειώσεις ή τα πεδία.", Palette.Red)
+        card.isEmpty -> SendStatus(stringResource(R.string.status_empty), stringResource(R.string.status_empty_detail), Palette.Amber)
+        qr == null -> SendStatus(stringResource(R.string.status_too_long), stringResource(R.string.too_long_detail), Palette.Red)
         else -> SendStatus(
-            "Έτοιμο για σάρωση",
-            "Ο άλλος ανοίγει την κάμερα του τηλεφώνου του και σκανάρει τον κώδικα.",
+            stringResource(R.string.status_ready),
+            stringResource(R.string.scan_by_other),
             Palette.Green,
             ready = true,
         )
@@ -297,7 +324,7 @@ fun ShareScreen(store: CardStore, onEdit: () -> Unit) {
                 ) {
                     Image(
                         bitmap = qr,
-                        contentDescription = "Κώδικας QR με την κάρτα σου",
+                        contentDescription = stringResource(R.string.qr_description),
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.size(QR_SHOWN),
                     )
@@ -323,7 +350,7 @@ fun ShareScreen(store: CardStore, onEdit: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
             )
             if (card.isEmpty) {
-                PrimaryButton(text = "Συμπλήρωσε την κάρτα", onClick = onEdit)
+                PrimaryButton(text = stringResource(R.string.fill_card), onClick = onEdit)
             }
         }
     }
@@ -352,45 +379,89 @@ private fun PrimaryButton(
     ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
+// ---------------------------------------------------------------- Γλώσσα
+
+/** Αλλάζει τη γλώσσα. Αν άλλαξε, ξαναχτίζει την Activity ώστε όλα τα κείμενα να αλλάξουν άμεσα. */
+private fun applyLanguage(context: Context, language: String) {
+    val changed = AppLanguage.current(context) != language
+    AppLanguage.set(context, language)
+    if (changed) (context as? Activity)?.recreate()
+}
+
+/** Διάλογος πρώτου ανοίγματος. Είναι δίγλωσσος, γιατί η γλώσσα δεν έχει επιλεγεί ακόμα. */
+@Composable
+private fun LanguageDialog(onPick: (String) -> Unit) {
+    AlertDialog(
+        onDismissRequest = {}, // δεν κλείνει χωρίς επιλογή
+        containerColor = Palette.Paper,
+        title = { Text("Επιλογή γλώσσας / Choose a language") },
+        text = { Text("Μπορείς να την αλλάξεις αργότερα στις Οδηγίες. / You can change it later in Instructions.") },
+        confirmButton = { TextButton(onClick = { onPick(AppLanguage.GREEK) }) { Text("Ελληνικά") } },
+        dismissButton = { TextButton(onClick = { onPick(AppLanguage.ENGLISH) }) { Text("English") } },
+    )
+}
+
+/** Επιλογή γλώσσας μέσα στις Οδηγίες. Ισχύει αμέσως. */
+@Composable
+private fun LanguageSection() {
+    val context = LocalContext.current
+    val current = AppLanguage.current(context)
+    SectionCard(title = stringResource(R.string.language_title), icon = LineIcon.Globe) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(
+                selected = current == AppLanguage.GREEK,
+                onClick = { applyLanguage(context, AppLanguage.GREEK) },
+                label = { Text("Ελληνικά") },
+            )
+            FilterChip(
+                selected = current == AppLanguage.ENGLISH,
+                onClick = { applyLanguage(context, AppLanguage.ENGLISH) },
+                label = { Text("English") },
+            )
+        }
+    }
+}
+
 // ---------------------------------------------------------------- Οδηγίες
 
 /** Οδηγίες χρήσης: πρώτη ρύθμιση, κοινοποίηση και λήψη. */
 @Composable
 fun InstructionsScreen() {
     ScreenColumn {
-        Text("Οδηγίες", style = MaterialTheme.typography.headlineSmall)
+        Text(stringResource(R.string.tab_help), style = MaterialTheme.typography.headlineSmall)
+        LanguageSection()
 
         InstructionSection(
-            "Πριν ξεκινήσεις",
+            stringResource(R.string.steps_before_title),
             LineIcon.Card,
             listOf(
-                "Πήγαινε στην καρτέλα «Κάρτα» και συμπλήρωσε τα στοιχεία που θέλεις να μεταφέρεις. Σώζονται αυτόματα.",
-                "Στην ίδια καρτέλα βλέπεις και την προεπισκόπηση της κάρτας σου, όπως θα φαίνεται στον άλλον.",
-                "Ό,τι αφήσεις κενό δεν μεταφέρεται.",
+                stringResource(R.string.step_fill),
+                stringResource(R.string.step_preview),
+                stringResource(R.string.step_blank),
             ),
         )
         InstructionSection(
-            "Πώς στέλνεις την κάρτα",
+            stringResource(R.string.send_title),
             LineIcon.Qr,
             listOf(
-                "Άνοιξε την καρτέλα «Κοινοποίηση». Ο κώδικας QR της κάρτας σου είναι πάντα έτοιμος για σάρωση.",
-                "Γύρισε το τηλέφωνό σου προς τον άλλον, με την οθόνη αναμμένη, ώστε να φαίνεται καθαρά ο κώδικας.",
-                "Ο άλλος ανοίγει την κάμερα του τηλεφώνου του και σκανάρει τον κώδικα.",
-                "Ανοίγει μια σελίδα στον browser του. Πατάει «Προσθήκη στις επαφές» και ανοίγει το αρχείο επαφής που κατεβαίνει.",
+                stringResource(R.string.send_step1),
+                stringResource(R.string.send_step2),
+                stringResource(R.string.scan_by_other),
+                stringResource(R.string.send_step4),
             ),
         )
         InstructionSection(
-            "Πώς λαμβάνεις μια κάρτα",
+            stringResource(R.string.receive_title),
             LineIcon.Phone,
             listOf(
-                "Σκάναρε με την κάμερα τον κώδικα QR του άλλου.",
-                "Στη σελίδα που ανοίγει, πάτα «Προσθήκη στις επαφές».",
-                "Άνοιξε το αρχείο που κατέβηκε και διάλεξε την εφαρμογή Επαφές.",
+                stringResource(R.string.receive_step1),
+                stringResource(R.string.receive_step2),
+                stringResource(R.string.receive_step3),
             ),
         )
         Text(
-            "Για να λάβεις κάρτα δεν χρειάζεσαι την εφαρμογή: αρκεί η κάμερα και ένας browser. " +
-                "Για να στείλεις κάρτα χρειάζεται η εφαρμογή Contact QR σε Android.",
+            stringResource(R.string.receive_note_1) + " " +
+                stringResource(R.string.receive_note_2),
             style = MaterialTheme.typography.bodySmall,
             color = Palette.Mute,
             modifier = Modifier.padding(horizontal = 4.dp),
@@ -424,9 +495,9 @@ fun CardEditorScreen(store: CardStore) {
 
     ScreenColumn {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Η κάρτα μου", style = MaterialTheme.typography.headlineSmall)
+            Text(stringResource(R.string.card_title), style = MaterialTheme.typography.headlineSmall)
             Text(
-                "Τα στοιχεία αποθηκεύονται μόνο σε αυτό το τηλέφωνο και σώζονται αυτόματα. Ό,τι αφήσεις κενό δεν μεταφέρεται.",
+                stringResource(R.string.card_intro),
                 style = MaterialTheme.typography.bodySmall,
                 color = Palette.Mute,
             )
@@ -435,17 +506,17 @@ fun CardEditorScreen(store: CardStore) {
         // Ζωντανή προεπισκόπηση της κάρτας όσο γράφεις.
         BusinessCard(card = card, onClick = null)
 
-        SectionCard(title = "Όνομα", icon = LineIcon.Card) {
-            Field("Όνομα", card.firstName) { update(card.copy(firstName = it)) }
-            Field("Επώνυμο", card.lastName) { update(card.copy(lastName = it)) }
+        SectionCard(title = stringResource(R.string.section_name), icon = LineIcon.Card) {
+            Field(stringResource(R.string.field_first_name), card.firstName) { update(card.copy(firstName = it)) }
+            Field(stringResource(R.string.field_last_name), card.lastName) { update(card.copy(lastName = it)) }
         }
 
-        SectionCard(title = "Επικοινωνία", icon = LineIcon.Phone) {
+        SectionCard(title = stringResource(R.string.section_contact), icon = LineIcon.Phone) {
             LabeledListEditor(
-                title = "Τηλέφωνα",
-                addLabel = "Προσθήκη τηλεφώνου",
+                title = stringResource(R.string.phones),
+                addLabel = stringResource(R.string.add_phone),
                 items = card.phones,
-                types = PHONE_TYPES,
+                types = phoneTypes(),
                 defaultType = "CELL",
                 keyboard = KeyboardType.Phone,
                 onChange = { update(card.copy(phones = it)) },
@@ -453,24 +524,24 @@ fun CardEditorScreen(store: CardStore) {
             HorizontalDivider(color = Palette.Line)
             LabeledListEditor(
                 title = "Email",
-                addLabel = "Προσθήκη email",
+                addLabel = stringResource(R.string.add_email),
                 items = card.emails,
-                types = EMAIL_TYPES,
+                types = emailTypes(),
                 defaultType = "WORK",
                 keyboard = KeyboardType.Email,
                 onChange = { update(card.copy(emails = it)) },
             )
         }
 
-        SectionCard(title = "Εργασία", icon = LineIcon.Building) {
-            Field("Εταιρεία", card.company) { update(card.copy(company = it)) }
-            Field("Τίτλος / θέση", card.title) { update(card.copy(title = it)) }
+        SectionCard(title = stringResource(R.string.type_work), icon = LineIcon.Building) {
+            Field(stringResource(R.string.field_company), card.company) { update(card.copy(company = it)) }
+            Field(stringResource(R.string.field_title), card.title) { update(card.copy(title = it)) }
         }
 
         SectionCard(title = "Website / social", icon = LineIcon.Globe) {
             LabeledListEditor(
                 title = null,
-                addLabel = "Προσθήκη συνδέσμου",
+                addLabel = stringResource(R.string.add_link),
                 items = card.websites,
                 types = emptyList(),
                 defaultType = "URL",
@@ -479,9 +550,9 @@ fun CardEditorScreen(store: CardStore) {
             )
         }
 
-        SectionCard(title = "Άλλα", icon = LineIcon.Note) {
-            Field("Διεύθυνση", card.address, singleLine = false) { update(card.copy(address = it)) }
-            Field("Σημειώσεις", card.notes, singleLine = false) { update(card.copy(notes = it)) }
+        SectionCard(title = stringResource(R.string.section_other), icon = LineIcon.Note) {
+            Field(stringResource(R.string.field_address), card.address, singleLine = false) { update(card.copy(address = it)) }
+            Field(stringResource(R.string.field_notes), card.notes, singleLine = false) { update(card.copy(notes = it)) }
         }
 
         SizeMeter(CardCodec.toUrl(card).length)
@@ -501,9 +572,9 @@ private fun SizeMeter(urlLength: Int) {
         ratio > 0.8f -> Palette.Amber
         else -> Palette.Blue
     }
-    SectionCard(title = "Μέγεθος κάρτας") {
+    SectionCard(title = stringResource(R.string.size_title)) {
         Text(
-            "$urlLength από $URL_WARN_LENGTH χαρακτήρες",
+            stringResource(R.string.size_chars, urlLength, URL_WARN_LENGTH),
             style = MaterialTheme.typography.bodyMedium,
         )
         LinearProgressIndicator(
@@ -514,7 +585,7 @@ private fun SizeMeter(urlLength: Int) {
         )
         if (over) {
             Text(
-                "Η κάρτα είναι μεγάλη και ο κώδικας QR μπορεί να γίνει δύσκολος στη σάρωση. Μείωσε τις σημειώσεις ή τα πεδία.",
+                stringResource(R.string.size_warning),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -653,7 +724,7 @@ fun ReceivedDialog(card: ContactCard, onDismiss: () -> Unit) {
         icon = { Avatar(card.firstName, card.lastName, size = 64.dp) },
         title = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(card.displayName.ifBlank { "Νέα επαφή" }, textAlign = TextAlign.Center)
+                Text(card.displayName.ifBlank { stringResource(R.string.new_contact) }, textAlign = TextAlign.Center)
                 if (role.isNotBlank()) {
                     Text(
                         role,
@@ -683,9 +754,9 @@ fun ReceivedDialog(card: ContactCard, onDismiss: () -> Unit) {
                     onDismiss()
                 },
                 shape = MaterialTheme.shapes.medium,
-            ) { Text("Αποθήκευση στις επαφές") }
+            ) { Text(stringResource(R.string.save_to_contacts)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Κλείσιμο") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
     )
 }
 
@@ -726,7 +797,7 @@ private fun saveToContacts(context: Context, card: ContactCard) {
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "Δεν βρέθηκε εφαρμογή επαφών.", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(R.string.no_contacts_app), Toast.LENGTH_LONG).show()
     }
 }
 
@@ -798,7 +869,7 @@ fun BusinessCard(card: ContactCard, onClick: (() -> Unit)?) {
                 Avatar(card.firstName, card.lastName, size = 44.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        card.displayName.ifBlank { "Χωρίς όνομα" },
+                        card.displayName.ifBlank { stringResource(R.string.no_name) },
                         style = MaterialTheme.typography.titleLarge,
                         color = Color.White,
                         maxLines = 2,

@@ -84,6 +84,9 @@ The page reads the link's `#` fragment. The fragment is never sent to the server
 
 ## 5. The app
 
+The app is available in **Greek** and **English**. On the first launch it asks for a language. The choice can be
+changed at any time in the **Οδηγίες** (Instructions) tab. The text of the card page (`docs/index.html`) is in Greek only.
+
 Three tabs:
 
 - **Κοινοποίηση** (Share): the QR code of the card. Sharing is always on, so there is no switch.

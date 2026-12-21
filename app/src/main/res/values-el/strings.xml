@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Contact QR</string>
+
+    <string name="type_mobile">Κινητό</string>
+    <string name="type_work">Εργασία</string>
+    <string name="type_home">Σπίτι</string>
+    <string name="type_personal">Προσωπικό</string>
+
+    <string name="tagline">Η επαφή σου με ένα σκανάρισμα</string>
+    <string name="tab_share">Κοινοποίηση</string>
+    <string name="tab_card">Κάρτα</string>
+    <string name="tab_help">Οδηγίες</string>
+
+    <string name="status_empty">Κενή κάρτα</string>
+    <string name="status_empty_detail">Συμπλήρωσε πρώτα τα στοιχεία που θέλεις να μεταφέρεις.</string>
+    <string name="status_too_long">Η κάρτα είναι πολύ μεγάλη</string>
+    <string name="too_long_detail">Μείωσε τις σημειώσεις ή τα πεδία.</string>
+    <string name="status_ready">Έτοιμο για σάρωση</string>
+    <string name="scan_by_other">Ο άλλος ανοίγει την κάμερα του τηλεφώνου του και σκανάρει τον κώδικα.</string>
+    <string name="qr_description">Κώδικας QR με την κάρτα σου</string>
+    <string name="fill_card">Συμπλήρωσε την κάρτα</string>
+
+    <string name="steps_before_title">Πριν ξεκινήσεις</string>
+    <string name="step_fill">Πήγαινε στην καρτέλα «Κάρτα» και συμπλήρωσε τα στοιχεία που θέλεις να μεταφέρεις. Σώζονται αυτόματα.</string>
+    <string name="step_preview">Στην ίδια καρτέλα βλέπεις και την προεπισκόπηση της κάρτας σου, όπως θα φαίνεται στον άλλον.</string>
+    <string name="step_blank">Ό,τι αφήσεις κενό δεν μεταφέρεται.</string>
+    <string name="send_title">Πώς στέλνεις την κάρτα</string>
+    <string name="send_step1">Άνοιξε την καρτέλα «Κοινοποίηση». Ο κώδικας QR της κάρτας σου είναι πάντα έτοιμος για σάρωση.</string>
+    <string name="send_step2">Γύρισε το τηλέφωνό σου προς τον άλλον, με την οθόνη αναμμένη, ώστε να φαίνεται καθαρά ο κώδικας.</string>
+    <string name="send_step4">Ανοίγει μια σελίδα στον browser του. Πατάει «Προσθήκη στις επαφές» και ανοίγει το αρχείο επαφής που κατεβαίνει.</string>
+    <string name="receive_title">Πώς λαμβάνεις μια κάρτα</string>
+    <string name="receive_step1">Σκάναρε με την κάμερα τον κώδικα QR του άλλου.</string>
+    <string name="receive_step2">Στη σελίδα που ανοίγει, πάτα «Προσθήκη στις επαφές».</string>
+    <string name="receive_step3">Άνοιξε το αρχείο που κατέβηκε και διάλεξε την εφαρμογή Επαφές.</string>
+    <string name="receive_note_1">Για να λάβεις κάρτα δεν χρειάζεσαι την εφαρμογή: αρκεί η κάμερα και ένας browser.</string>
+    <string name="receive_note_2">Για να στείλεις κάρτα χρειάζεται η εφαρμογή Contact QR σε Android.</string>
+    <string name="language_title">Γλώσσα</string>
+
+    <string name="card_title">Η κάρτα μου</string>
+    <string name="card_intro">Τα στοιχεία αποθηκεύονται μόνο σε αυτό το τηλέφωνο και σώζονται αυτόματα. Ό,τι αφήσεις κενό δεν μεταφέρεται.</string>
+    <string name="section_name">Όνομα</string>
+    <string name="field_first_name">Όνομα</string>
+    <string name="field_last_name">Επώνυμο</string>
+    <string name="section_contact">Επικοινωνία</string>
+    <string name="phones">Τηλέφωνα</string>
+    <string name="add_phone">Προσθήκη τηλεφώνου</string>
+    <string name="add_email">Προσθήκη email</string>
+    <string name="field_company">Εταιρεία</string>
+    <string name="field_title">Τίτλος / θέση</string>
+    <string name="add_link">Προσθήκη συνδέσμου</string>
+    <string name="section_other">Άλλα</string>
+    <string name="field_address">Διεύθυνση</string>
+    <string name="field_notes">Σημειώσεις</string>
+    <string name="size_title">Μέγεθος κάρτας</string>
+    <string name="size_chars">%1$d από %2$d χαρακτήρες</string>
+    <string name="size_warning">Η κάρτα είναι μεγάλη και ο κώδικας QR μπορεί να γίνει δύσκολος στη σάρωση. Μείωσε τις σημειώσεις ή τα πεδία.</string>
+
+    <string name="new_contact">Νέα επαφή</string>
+    <string name="save_to_contacts">Αποθήκευση στις επαφές</string>
+    <string name="close">Κλείσιμο</string>
+    <string name="no_contacts_app">Δεν βρέθηκε εφαρμογή επαφών.</string>
+    <string name="no_name">Χωρίς όνομα</string>
+</resources>

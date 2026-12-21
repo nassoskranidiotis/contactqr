@@ -1,4 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Αγγλικά: η προεπιλογή. Τα ελληνικά βρίσκονται στο values-el/strings.xml. -->
 <resources>
     <string name="app_name">Contact QR</string>
+
+    <string name="type_mobile">Mobile</string>
+    <string name="type_work">Work</string>
+    <string name="type_home">Home</string>
+    <string name="type_personal">Personal</string>
+
+    <string name="tagline">Your contact with one scan</string>
+    <string name="tab_share">Share</string>
+    <string name="tab_card">Card</string>
+    <string name="tab_help">Instructions</string>
+
+    <string name="status_empty">Empty card</string>
+    <string name="status_empty_detail">Fill in the details you want to share first.</string>
+    <string name="status_too_long">The card is too long</string>
+    <string name="too_long_detail">Shorten the notes or the fields.</string>
+    <string name="status_ready">Ready to scan</string>
+    <string name="scan_by_other">The other person opens the camera on their phone and scans the code.</string>
+    <string name="qr_description">QR code with your card</string>
+    <string name="fill_card">Fill in the card</string>
+
+    <string name="steps_before_title">Before you start</string>
+    <string name="step_fill">Go to the «Card» tab and fill in the details you want to share. They are saved automatically.</string>
+    <string name="step_preview">The same tab shows a preview of your card, as the other person will see it.</string>
+    <string name="step_blank">Anything you leave empty is not shared.</string>
+    <string name="send_title">How to send your card</string>
+    <string name="send_step1">Open the «Share» tab. Your card\'s QR code is always ready to scan.</string>
+    <string name="send_step2">Turn your phone towards the other person, with the screen on, so the code is clearly visible.</string>
+    <string name="send_step4">A page opens in their browser. They tap «Add to contacts» and open the contact file that downloads.</string>
+    <string name="receive_title">How to receive a card</string>
+    <string name="receive_step1">Scan the other person\'s QR code with your camera.</string>
+    <string name="receive_step2">On the page that opens, tap «Add to contacts».</string>
+    <string name="receive_step3">Open the downloaded file and choose the Contacts app.</string>
+    <string name="receive_note_1">To receive a card you do not need the app: a camera and a browser are enough.</string>
+    <string name="receive_note_2">To send a card you need the Contact QR app on Android.</string>
+    <string name="language_title">Language</string>
+
+    <string name="card_title">My card</string>
+    <string name="card_intro">Your details are stored only on this phone and saved automatically. Anything you leave empty is not shared.</string>
+    <string name="section_name">Name</string>
+    <string name="field_first_name">First name</string>
+    <string name="field_last_name">Last name</string>
+    <string name="section_contact">Contact</string>
+    <string name="phones">Phones</string>
+    <string name="add_phone">Add phone</string>
+    <string name="add_email">Add email</string>
+    <string name="field_company">Company</string>
+    <string name="field_title">Title / position</string>
+    <string name="add_link">Add link</string>
+    <string name="section_other">Other</string>
+    <string name="field_address">Address</string>
+    <string name="field_notes">Notes</string>
+    <string name="size_title">Card size</string>
+    <string name="size_chars">%1$d of %2$d characters</string>
+    <string name="size_warning">The card is large and the QR code may be hard to scan. Shorten the notes or the fields.</string>
+
+    <string name="new_contact">New contact</string>
+    <string name="save_to_contacts">Save to contacts</string>
+    <string name="close">Close</string>
+    <string name="no_contacts_app">No contacts app found.</string>
+    <string name="no_name">No name</string>
 </resources>
