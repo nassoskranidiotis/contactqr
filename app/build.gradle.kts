@@ -15,8 +15,8 @@ android {
         applicationId = "com.contactqr"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "0.4.0"
+        versionCode = 9
+        versionName = "0.4.1"
 
         buildConfigField("String", "CARD_HOST", "\"$cardHost\"")
         buildConfigField("String", "CARD_PATH", "\"$cardPath\"")
