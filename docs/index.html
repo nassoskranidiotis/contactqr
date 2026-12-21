@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="el">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -179,7 +179,7 @@
     Contact QR
   </div>
   <main id="app" aria-live="polite">
-    <noscript><p class="foot">Η σελίδα χρειάζεται JavaScript για να διαβάσει την κάρτα.</p></noscript>
+    <noscript><p class="foot">Η σελίδα χρειάζεται JavaScript για να διαβάσει την κάρτα. / This page needs JavaScript to read the card.</p></noscript>
   </main>
 </div>
 
@@ -200,8 +200,58 @@ const ICONS = {
   add:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg>'
 };
 
-const TYPE_LABELS = { CELL: 'Κινητό', WORK: 'Εργασία', HOME: 'Σπίτι' };
-const EMAIL_LABELS = { WORK: 'Εργασία', HOME: 'Προσωπικό' };
+// ---------- Γλώσσα ----------
+// Η σελίδα ακολουθεί τη γλώσσα του browser: ελληνικά αν είναι ελληνικά, αλλιώς αγγλικά.
+const PREFERRED_LANG = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+const LANG = /^el\b/i.test(PREFERRED_LANG) ? 'el' : 'en';
+document.documentElement.lang = LANG;
+
+const TEXT = {
+  el: {
+    type_cell: 'Κινητό', type_work: 'Εργασία', type_home: 'Σπίτι', type_personal: 'Προσωπικό',
+    label_phone: 'Τηλέφωνο', label_email: 'Email', label_address: 'Διεύθυνση', label_notes: 'Σημειώσεις',
+    name_empty: 'Νέα επαφή',
+    tagline: 'Η επαφή έρχεται με ένα σκανάρισμα',
+    empty_text: 'Αυτή η σελίδα ανοίγει όταν σκανάρεις με την κάμερα έναν κώδικα QR της εφαρμογής Contact QR.',
+    empty_step_1: 'Ο άλλος ανοίγει την κάρτα του στην εφαρμογή Contact QR, στην καρτέλα «Κοινοποίηση».',
+    empty_step_2: 'Σκανάρεις με την κάμερα του τηλεφώνου σου τον κώδικα QR που εμφανίζεται.',
+    empty_step_3: 'Εδώ εμφανίζεται η κάρτα και την προσθέτεις στις επαφές.',
+    empty_foot: 'Δεν χρειάζεται εγκατάσταση για να λάβεις μια κάρτα.',
+    err_title: 'Η κάρτα δεν διαβάστηκε',
+    err_old_browser: 'Ο browser σου είναι παλιός για αυτή τη σελίδα. Ενημέρωσέ τον ή άνοιξε τον σύνδεσμο σε Chrome ή Safari.',
+    err_broken: 'Ο σύνδεσμος φαίνεται κομμένος ή παλιός. Ζήτα από τον αποστολέα να σου δείξει ξανά τον κώδικα.',
+    card_foot: 'Η κάρτα διαβάστηκε μέσα στο τηλέφωνό σου. Δεν στάλθηκε σε κανέναν server.',
+    save: 'Προσθήκη στις επαφές',
+    hint_ios: 'Θα ανοίξει η κάρτα επαφής. Πάτα «Προσθήκη» πάνω δεξιά.',
+    hint_other: 'Θα κατέβει ένα αρχείο επαφής. Άνοιξέ το για να την αποθηκεύσεις.',
+    hint_downloaded: 'Το αρχείο κατέβηκε. Άνοιξέ το από τις λήψεις σου για να προσθέσεις την επαφή.',
+  },
+  en: {
+    type_cell: 'Mobile', type_work: 'Work', type_home: 'Home', type_personal: 'Personal',
+    label_phone: 'Phone', label_email: 'Email', label_address: 'Address', label_notes: 'Notes',
+    name_empty: 'New contact',
+    tagline: 'The contact comes with one scan',
+    empty_text: 'This page opens when you scan a Contact QR app code with your camera.',
+    empty_step_1: 'The other person opens their card in the Contact QR app, on the «Share» tab.',
+    empty_step_2: 'Scan the QR code shown on their screen with your phone\'s camera.',
+    empty_step_3: 'The card appears here, and you add it to your contacts.',
+    empty_foot: 'You do not need to install anything to receive a card.',
+    err_title: 'The card could not be read',
+    err_old_browser: 'Your browser is too old for this page. Update it, or open the link in Chrome or Safari.',
+    err_broken: 'The link looks cut off or outdated. Ask the sender to show you the code again.',
+    card_foot: 'The card was read on your phone. It was not sent to any server.',
+    save: 'Add to contacts',
+    hint_ios: 'The contact card will open. Tap «Add» at the top right.',
+    hint_other: 'A contact file will download. Open it to save the contact.',
+    hint_downloaded: 'The file has downloaded. Open it from your downloads to add the contact.',
+  },
+};
+// Κείμενο στη γλώσσα της σελίδας. Αν λείπει κάτι στα ελληνικά, πέφτει στα αγγλικά.
+function tr(key) { return TEXT[LANG][key] || TEXT.en[key] || key; }
+
+// Κλειδιά ετικετών για τύπους τηλεφώνου και email (οι τιμές της κάρτας μένουν CELL/WORK/HOME).
+const TYPE_KEYS = { CELL: 'type_cell', WORK: 'type_work', HOME: 'type_home' };
+const EMAIL_KEYS = { WORK: 'type_work', HOME: 'type_personal' };
 const TONES = ['#1F5EFF', '#0E8A7B', '#B4540A', '#7A3FD1', '#C2255C', '#2F6F3E'];
 
 // ---------- Αποκωδικοποίηση ----------
@@ -347,17 +397,15 @@ function showEmpty() {
   app.replaceChildren();
   app.appendChild(stage('QR'));
   const intro = el('div', 'intro');
-  intro.appendChild(el('h1', null, 'Η επαφή έρχεται με ένα σκανάρισμα'));
-  intro.appendChild(el('p', null, 'Αυτή η σελίδα ανοίγει όταν σκανάρεις με την κάμερα έναν κώδικα QR της εφαρμογής Contact QR.'));
+  intro.appendChild(el('h1', null, tr('tagline')));
+  intro.appendChild(el('p', null, tr('empty_text')));
   app.appendChild(intro);
 
   const steps = el('ol', 'steps');
-  ['Ο άλλος ανοίγει την κάρτα του στην εφαρμογή Contact QR, στην καρτέλα «Κοινοποίηση».',
-   'Σκανάρεις με την κάμερα του τηλεφώνου σου τον κώδικα QR που εμφανίζεται.',
-   'Εδώ εμφανίζεται η κάρτα και την προσθέτεις στις επαφές.']
+  [tr('empty_step_1'), tr('empty_step_2'), tr('empty_step_3')]
     .forEach(t => steps.appendChild(el('li', null, t)));
   app.appendChild(steps);
-  app.appendChild(el('p', 'foot', 'Δεν χρειάζεται εγκατάσταση για να λάβεις μια κάρτα.'));
+  app.appendChild(el('p', 'foot', tr('empty_foot')));
 }
 
 function showError(message) {
@@ -365,7 +413,7 @@ function showError(message) {
   const wrap = el('div', 'err');
   wrap.appendChild(stage('!'));
   const intro = el('div', 'intro');
-  intro.appendChild(el('h1', null, 'Η κάρτα δεν διαβάστηκε'));
+  intro.appendChild(el('h1', null, tr('err_title')));
   intro.appendChild(el('p', null, message));
   wrap.appendChild(intro);
   app.appendChild(wrap);
@@ -374,29 +422,29 @@ function showError(message) {
 function showCard(card) {
   const first = String(card.f || ''), last = String(card.l || '');
   const fullName = (first + ' ' + last).trim();
-  document.title = (fullName || 'Νέα επαφή') + ' · Contact QR';
+  document.title = (fullName || tr('name_empty')) + ' · Contact QR';
 
   app.replaceChildren();
   app.appendChild(stage(initials(first, last), toneFor(fullName || 'x')));
 
   const cardEl = el('article', 'card');
-  cardEl.appendChild(el('h1', 'name', fullName || 'Νέα επαφή'));
+  cardEl.appendChild(el('h1', 'name', fullName || tr('name_empty')));
   const role = [card.o, card.t].filter(Boolean).join(' · ');
   if (role) cardEl.appendChild(el('p', 'role', role));
 
   const rows = el('ul', 'rows');
   (card.p || []).forEach(([t, v]) => {
     const digits = String(v).replace(/[^\d+*#]/g, '');
-    addRow(rows, 'phone', TYPE_LABELS[t] || 'Τηλέφωνο', v, digits ? 'tel:' + digits : null, true);
+    addRow(rows, 'phone', TYPE_KEYS[t] ? tr(TYPE_KEYS[t]) : tr('label_phone'), v, digits ? 'tel:' + digits : null, true);
   });
-  (card.e || []).forEach(([t, v]) => addRow(rows, 'mail', 'Email · ' + (EMAIL_LABELS[t] || 'Εργασία'), v, 'mailto:' + encodeURI(String(v))));
+  (card.e || []).forEach(([t, v]) => addRow(rows, 'mail', tr('label_email') + ' · ' + tr(EMAIL_KEYS[t] || 'type_work'), v, 'mailto:' + encodeURI(String(v))));
   (card.u || []).forEach(u => addRow(rows, 'globe', 'Website', u, safeWebUrl(u)));
-  if (card.a) addRow(rows, 'pin', 'Διεύθυνση', card.a);
-  if (card.n) addRow(rows, 'note', 'Σημειώσεις', card.n);
+  if (card.a) addRow(rows, 'pin', tr('label_address'), card.a);
+  if (card.n) addRow(rows, 'note', tr('label_notes'), card.n);
   if (rows.children.length) cardEl.appendChild(rows);
   app.appendChild(cardEl);
 
-  app.appendChild(el('p', 'foot', 'Η κάρτα διαβάστηκε μέσα στο τηλέφωνό σου. Δεν στάλθηκε σε κανέναν server.'));
+  app.appendChild(el('p', 'foot', tr('card_foot')));
 
   // Σταθερό κουμπί στο κάτω μέρος
   const bar = el('div', 'bar');
@@ -404,10 +452,8 @@ function showCard(card) {
   const btn = el('button', 'save');
   btn.type = 'button';
   btn.appendChild(svg('add'));
-  btn.appendChild(document.createTextNode('Προσθήκη στις επαφές'));
-  const hint = el('p', 'hint', isIOS
-    ? 'Θα ανοίξει η κάρτα επαφής. Πάτα «Προσθήκη» πάνω δεξιά.'
-    : 'Θα κατέβει ένα αρχείο επαφής. Άνοιξέ το για να την αποθηκεύσεις.');
+  btn.appendChild(document.createTextNode(tr('save')));
+  const hint = el('p', 'hint', isIOS ? tr('hint_ios') : tr('hint_other'));
   hint.setAttribute('aria-live', 'polite');
   inner.appendChild(btn);
   inner.appendChild(hint);
@@ -427,7 +473,7 @@ function showCard(card) {
       document.body.appendChild(a);
       a.click();
       a.remove();
-      hint.textContent = 'Το αρχείο κατέβηκε. Άνοιξέ το από τις λήψεις σου για να προσθέσεις την επαφή.';
+      hint.textContent = tr('hint_downloaded');
     }
     // Ο browser χρειάζεται λίγο χρόνο για να ξεκινήσει τη λήψη/πλοήγηση πριν αποδεσμευτεί το URL.
     setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -457,13 +503,13 @@ async function main() {
 
   if (!payload || payload === 'empty') { showEmpty(); return; }
   if (typeof DecompressionStream === 'undefined') {
-    showError('Ο browser σου είναι παλιός για αυτή τη σελίδα. Ενημέρωσέ τον ή άνοιξε τον σύνδεσμο σε Chrome ή Safari.');
+    showError(tr('err_old_browser'));
     return;
   }
   try {
     showCard(await decodeCard(payload));
   } catch (e) {
-    showError('Ο σύνδεσμος φαίνεται κομμένος ή παλιός. Ζήτα από τον αποστολέα να σου δείξει ξανά τον κώδικα.');
+    showError(tr('err_broken'));
   }
 }
 

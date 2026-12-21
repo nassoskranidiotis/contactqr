@@ -85,7 +85,7 @@ The page reads the link's `#` fragment. The fragment is never sent to the server
 ## 5. The app
 
 The app is available in **Greek** and **English**. On the first launch it asks for a language. The choice can be
-changed at any time in the **Οδηγίες** (Instructions) tab. The text of the card page (`docs/index.html`) is in Greek only.
+changed at any time in the **Οδηγίες** (Instructions) tab. The card page (`docs/index.html`) follows the language of the browser: Greek if the browser is Greek, otherwise English.
 
 Three tabs:
 
