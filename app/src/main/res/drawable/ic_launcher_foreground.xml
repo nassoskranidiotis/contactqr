@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Σήμα QR: τρία τετράγωνα εντοπισμού και μερικά κομμάτια δεδομένων. Όλο μέσα στην ασφαλή ζώνη (66dp) του adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Τρία τετράγωνα εντοπισμού: εξωτερικό περίγραμμα και γεμάτο κέντρο. -->
+    <path
+        android:fillColor="#5B8CFF"
+        android:pathData="M30,30h20v20h-20z M34,34v12h12v-12z" />
+    <path
+        android:fillColor="#5B8CFF"
+        android:pathData="M58,30h20v20h-20z M62,34v12h12v-12z" />
+    <path
+        android:fillColor="#5B8CFF"
+        android:pathData="M30,58h20v20h-20z M34,62v12h12v-12z" />
+
+    <!-- Κομμάτια δεδομένων. -->
+    <path
+        android:fillColor="#5B8CFF"
+        android:pathData="M58,58h6v6h-6z M70,58h6v6h-6z M58,70h6v6h-6z M64,64h6v6h-6z M76,70h6v6h-6z M70,76h6v6h-6z M58,82h6v4h-6z" />
+</vector>

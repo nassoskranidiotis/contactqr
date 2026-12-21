@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Σκούρο θέμα, ίδιο με τη σελίδα. Το windowBackground αποφεύγει το άσπρο "φλας" στην εκκίνηση. -->
+    <style name="Theme.ContactQR" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0E1720</item>
+        <item name="android:colorBackground">#0E1720</item>
+    </style>
+</resources>
